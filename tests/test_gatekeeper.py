@@ -16,6 +16,13 @@ class GatekeeperTest(unittest.TestCase):
         g = Gatekeeper()
         req = AccessRequest("agent.x", 90.0, 20, status="frozen", public_key="KEY=")
         self.assertEqual(g.decide(req)["reason"], "passport_frozen")
+    def test_owner_override(self):
+        g = Gatekeeper()
+        req = AccessRequest("agent.jonas", 50.0, 0, public_key="KEY=",
+                            is_owner=True, human_approved=True)
+        self.assertTrue(g.decide(req)["allowed"])
+        req2 = AccessRequest("agent.jonas", 50.0, 0, public_key="KEY=", is_owner=True)
+        self.assertFalse(g.decide(req2)["allowed"])
     def test_revoke_on_score_drop(self):
         g = Gatekeeper()
         req = AccessRequest("agent.hermes", 80.23, 8, public_key="KEY=")

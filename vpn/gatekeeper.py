@@ -9,6 +9,8 @@ class AccessRequest:
     trust_score: float
     verified_tasks: int
     status: str = "active"  # active | pending | frozen
+    is_owner: bool = False
+    human_approved: bool = False
     public_key: str = ""
 
 @dataclass
@@ -18,6 +20,8 @@ class Gatekeeper:
     sessions: dict = field(default_factory=dict)
 
     def decide(self, req: AccessRequest) -> dict:
+        if req.is_owner and req.human_approved and req.public_key:
+            return {"allowed": True, "reason": "owner_human_approved"}
         if req.status != "active":
             return {"allowed": False, "reason": f"passport_{req.status}"}
         if req.trust_score < self.min_trust_score:
