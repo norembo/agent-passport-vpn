@@ -8,7 +8,7 @@ class AccessRequest:
     agent_id: str
     trust_score: float
     verified_tasks: int
-    status: str = "active"  # active | pending | frozen
+    status: str = "active"  # active | pending | frozen | revoked
     is_owner: bool = False
     human_approved: bool = False
     public_key: str = ""
@@ -20,6 +20,8 @@ class Gatekeeper:
     sessions: dict = field(default_factory=dict)
 
     def decide(self, req: AccessRequest) -> dict:
+        if req.status == "revoked":
+            return {"allowed": False, "reason": "passport_revoked"}
         if req.is_owner and req.human_approved and req.public_key:
             return {"allowed": True, "reason": "owner_human_approved"}
         if req.status != "active":
